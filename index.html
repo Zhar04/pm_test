@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Manager Assessment Simulator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #191919;
+            color: #E3E3E3;
+            padding: 20px;
+            margin: 0;
+        }
+        .card {
+            background: #202020;
+            border: 1px solid #2F2F2F;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 650px;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        h2 { color: #FFFFFF; margin-top: 0; font-size: 22px; border-bottom: 1px solid #2F2F2F; padding-bottom: 10px; }
+        h3 { color: #FFA726; font-size: 18px; margin-bottom: 8px; }
+        .meta { font-size: 14px; color: #8A8A8A; margin-bottom: 20px; }
+        .metrics-box {
+            display: flex;
+            justify-content: space-between;
+            background: #252525;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px dashed #3F3F3F;
+        }
+        .metric { font-size: 14px; font-weight: bold; }
+        .metric span { color: #4CAF50; }
+        .btn {
+            display: block;
+            width: 100%;
+            background: #2D2D2D;
+            color: #E3E3E3;
+            border: 1px solid #444;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: #353535; border-color: #FFA726; }
+        .feedback {
+            background: #2A251F;
+            border-left: 4px solid #FFA726;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 6px 6px 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .next-btn {
+            background: #FFA726;
+            color: #191919;
+            font-weight: bold;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: block;
+            margin-left: auto;
+            font-size: 15px;
+        }
+        .next-btn:hover { background: #FFB74D; }
+        .result-rank { font-size: 24px; color: #4CAF50; font-weight: bold; margin: 15px 0; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Проверка Продуктового Мышления</h2>
+    
+    <div id="game-container">
+        <div class="meta" id="step-title">Этап 1 из 3: Исследование и проверка гипотез</div>
+        
+        <div class="metrics-box">
+            <div class="metric">Бюджет компании: <span id="m-budget">100%</span></div>
+            <div class="metric">Потенциальный LTV: <span id="m-ltv">100%</span></div>
+        </div>
+
+        <div id="question-text" style="font-size: 16px; margin-bottom: 20px; font-weight: 500; line-height: 1.5;">
+            Загрузка вопроса...
+        </div>
+
+        <div id="options-container"></div>
+        <div id="feedback-container" style="display: none;"></div>
+        <button id="next-button" class="next-btn" style="display: none;" onclick="nextStep()">Далее</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            title: "Этап 1 из 3: Исследование и проверка гипотез",
+            q: "Генеральный директор требует срочно запустить фичу 'Платная подписка на эксклюзивный контент', так как конкуренты уже зарабатывают на этом. Ваши действия как PM?",
+            options: [
+                { text: "Сразу пишу ТЗ и отдаю разработчикам в спринт, чтобы обогнать конкурентов.", score: 1, budget: -30, ltv: 0, feedback: "🔴 <b>Ошибка (Уровень Junior):</b> Вы потратили 30% бюджета на разработку гипотезы, которую никто не проверил. Если фича не зайдет, деньги компании выброшены впустую." },
+                { text: "Делаю лендинг-заглушку (Fake Door) за 1 день с кнопкой 'Купить подписку', пускаю тест-трафик и считаю конверсию в клик.", score: 3, budget: -5, ltv: 10, feedback: "🟢 <b>Отлично (Уровень Senior):</b> Минимальные затраты бюджета (-5%). Вы проверите реальный спрос до того, как нагрузите разработку." },
+                { text: "Провожу опрос в соцсетях компании: 'Хотели бы вы платную подписку?'. Если большинство 'За' — запускаю разработку.", score: 2, budget: -2, ltv: 0, feedback: "🟡 <b>Посредственно (Уровень Middle):</b> Опросы показывают лишь намерения. Люди часто говорят 'да', но когда доходит до оплаты реальными деньгами — не покупают." }
+            ]
+        },
+        {
+            title: "Этап 2 из 3: Приоритизация бэклога",
+            q: "У вас в бэклоге 2 фичи. Фича А увеличит конверсию на 2% (нужна неделя разработки). Фича Б — сложная AI-рекомендация (нужно 2 месяца работы), которая 'возможно' поднимет чек. Лимит времени — 2 недели. Что выберете?",
+            options: [
+                { text: "Беру в работу Фичу А, так как у нее понятный ROI и быстрый Time-to-Market.", score: 3, budget: -10, ltv: 15, feedback: "🟢 <b>Отлично (Уровень Senior):</b> Вы мыслите эффективностью. Быстрый результат при низких затратах (Low Effort / High Impact) приоритетнее долгостроя со скрытыми рисками." },
+                { text: "Беру Фичу Б. Мы технологическая компания, нам нужны инновации и AI, даже если это долго.", score: 1, budget: -60, ltv: -10, feedback: "🔴 <b>Ошибка (Уровень Junior):</b> Вы сожгли 60% бюджета на сложную фичу без подтвержденной ценности, сорвав сроки по другим задачам." },
+                { text: "Пытаюсь взять обе фичи одновременно, заставив команду работать по выходным.", score: 1, budget: -20, ltv: -20, feedback: "🔴 <b>Критическая ошибка:</b> Вы выжгли команду, сорвали сроки по обеим фичам и получили кучу багов в релизе." }
+            ]
+        },
+        {
+            title: "Этап 3 из 3: Анализ метрик после релиза",
+            q: "Вы покатили обновление корзины. Через неделю аналитика показывает: конверсия в покупку выросла на 10%, но долгосрочный Retention (возвращаемость) упал на 15%. Что это значит?",
+            options: [
+                { text: "Фича успешна! Конверсия выросла, бизнес получает больше денег прямо сейчас.", score: 1, budget: 10, ltv: -30, feedback: "🔴 <b>Ошибка (Уровень Junior):</b> Вы радуетесь сиюминутной прибыли, не замечая, что продукт умирает. Падение Retention убьет LTV в долгосрочной перспективе." },
+                { text: "Мы внедрили 'темные паттерны' (например, скрытые галочки платных услуг). Нужно немедленно проанализировать путь пользователя и переделать логику.", score: 3, budget: -5, ltv: 25, feedback: "🟢 <b>Отлично (Уровень Senior):</b> Вы понимаете взаимосвязь метрик. Краткосрочный буст конверсии за счет обмана или неудобства пользователя разрушает бизнес-модель." },
+                { text: "Ничего не делаю, подожду еще месяц, возможно это сезонное колебание данных.", score: 1, budget: 0, ltv: -20, feedback: "🟡 <b>Слабо:</b> Бездействие при падении Retention на 15% за неделю — это потеря лояльной базы пользователей." }
+            ]
+        }
+    ];
+
+    let currentStep = 0;
+    let totalScore = 0;
+    let budget = 100;
+    let ltv = 100;
+
+    function loadQuestion() {
+        if (currentStep >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const data = questions[currentStep];
+        document.getElementById("step-title").innerText = data.title;
+        document.getElementById("question-text").innerHTML = data.q;
+        
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+        document.getElementById("feedback-container").style.display = "none";
+        document.getElementById("next-button").style.display = "none";
+
+        data.options.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerText = opt.text;
+            btn.onclick = () => selectOption(index);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(index) {
+        const opt = questions[currentStep].options[index];
+        totalScore += opt.score;
+        budget = Math.max(0, budget + opt.budget);
+        ltv = Math.max(0, ltv + opt.ltv);
+
+        document.getElementById("m-budget").innerText = budget + "%";
+        document.getElementById("m-ltv").innerText = ltv + "%";
+
+        const fb = document.getElementById("feedback-container");
+        fb.innerHTML = opt.feedback;
+        fb.style.display = "block";
+
+        // Деактивируем кнопки
+        const buttons = document.querySelectorAll(".btn");
+        buttons.forEach(b => b.disabled = true);
+
+        document.getElementById("next-button").style.display = "block";
+    }
+
+    function nextStep() {
+        currentStep++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        const container = document.getElementById("game-container");
+        let rank = "";
+        let desc = "";
+
+        if (totalScore >= 8) {
+            rank = "💪 Senior Product Manager";
+            desc = "Кандидат обладает сильным продуктовым мышлением. Он умеет экономить деньги компании, валидировать гипотезы дешевыми способами (MVP/Fake Door) и смотрит на продукт через призму долгосрочных метрик (Retention/LTV), а не сиюминутной выгоды. Такому человеку можно доверять продукт.";
+        } else if (totalScore >= 5) {
+            rank = "📈 Middle Product Manager";
+            desc = "Продакт знает базовые методологии, но иногда склонен совершать классические ошибки: слишком доверять качественным опросам вместо поведенческих тестов или выбирать слишком сложные фичи. Требует калибровки и контроля со стороны бизнеса.";
+        } else {
+            rank = "⚠️ Junior / Слабый продакт";
+            desc = "Критический уровень. Кандидат мыслит как исполнитель или 'проектный менеджер', а не как собственник продукта. Готов бездумно тратить бюджет на непроверенные гипотезы и не видит взаимосвязи между ростом конверсий и падением удержания пользователей. Рискованно доверять бюджет.";
+        }
+
+        container.innerHTML = `
+            <div style="text-align: center; padding: 10px 0;">
+                <div style="font-size: 16px; color: #8A8A8A;">Итоговый результат оценки:</div>
+                <div class="result-rank">${rank}</div>
+                <div style="font-size: 15px; line-height: 1.6; color: #E3E3E3; margin-bottom: 25px;">${desc}</div>
+                <div class="metrics-box" style="justify-content: space-around;">
+                    <div>Финальный Бюджет: <b>${budget}%</b></div>
+                    <div>Итоговый LTV продукта: <b>${ltv}%</b></div>
+                </div>
+                <button class="next-btn" style="margin: 0 auto;" onclick="resetGame()">Пройти заново</button>
+            </div>
+        `;
+    }
+
+    function resetGame() {
+        currentStep = 0;
+        totalScore = 0;
+        budget = 100;
+        ltv = 100;
+        location.reload();
+    }
+
+    // Инициализация
+    loadQuestion();
+</script>
+
+</body>
+</html>
